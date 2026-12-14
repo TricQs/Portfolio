@@ -1,7 +1,9 @@
 'use client'
 
+import { useScrollReduced } from './ScrollEffects'
+
 import { useRef, useState, useEffect, useMemo } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { Download, ChevronDown, MapPin, GraduationCap, Code2, Sparkles, ArrowRight } from 'lucide-react'
 import Image from 'next/image'
 import { GitHubIcon, LinkedInIcon, InstagramIcon } from './SocialIcons'
@@ -67,31 +69,27 @@ const BlurText = ({
 }
 
 export default function HeroSection() {
-  const [showScrollIndicator, setShowScrollIndicator] = useState(true)
+  const hero = useRef(null)
+  const reduced = useScrollReduced()
+  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] })
+  const particlesY = useTransform(scrollYProgress, [0, 1], [0, 125])
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, 34])
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY >= 80) {
-        setShowScrollIndicator(false)
-      } else {
-        setShowScrollIndicator(true)
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  const indicator = useTransform(scrollYProgress, [0, 0.12], [0.65, 0])
 
   return (
     <section
+      ref={hero}
       id="hero"
       className="relative min-h-screen flex flex-col justify-between pt-24 sm:pt-32 pb-10 overflow-hidden bg-transparent select-none"
     >
       {/* Dynamic Canvas Particles (Low Density, Optimized) */}
-      <ParticleBackground />
+      <motion.div className="absolute inset-0 pointer-events-none" style={{ y: reduced ? 0 : particlesY }}>
+        <ParticleBackground />
+      </motion.div>
 
       {/* Main Hero Center Container */}
-      <div className="max-w-6xl mx-auto px-6 md:px-8 w-full flex flex-col items-center justify-center relative z-10 my-auto text-center">
+      <motion.div style={{ y: reduced ? 0 : contentY }} className="max-w-6xl mx-auto px-6 md:px-8 w-full flex flex-col items-center justify-center relative z-10 my-auto text-center">
 
         {/* 1. Available Status Badge */}
         <motion.div
@@ -209,7 +207,7 @@ export default function HeroSection() {
               <button
                 onClick={() => {
                   const el = document.getElementById('projects')
-                  if (el) el.scrollIntoView({ behavior: 'smooth' })
+                  if (el) el.scrollIntoView()
                 }}
                 className="flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 text-xs font-bold rounded-full text-white bg-gradient-to-r from-[#38bdf8]/30 via-[#6366f1]/20 to-transparent hover:scale-105 transition-transform duration-300 cursor-pointer"
               >
@@ -253,18 +251,17 @@ export default function HeroSection() {
           </div>
         </motion.div>
 
-      </div>
+      </motion.div>
 
       {/* 6. Bottom Scroll Down Indicator */}
       <div className="relative z-10 flex justify-center mt-6">
         <motion.button
-          animate={showScrollIndicator ? { opacity: 0.65, y: 0 } : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.3 }}
+          style={{ opacity: reduced ? 0.65 : indicator }}
           onClick={() => {
             const el = document.getElementById('projects')
-            if (el) el.scrollIntoView({ behavior: 'smooth' })
+            if (el) el.scrollIntoView()
           }}
-          className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.25em] text-[#cbd5e1] hover:text-white transition-colors cursor-pointer"
+          className="focus-visible:!opacity-100 flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.25em] text-[#cbd5e1] hover:text-white transition-colors cursor-pointer"
         >
           <span>SCROLL</span>
           <ChevronDown size={14} className="animate-bounce text-[#38bdf8]" />

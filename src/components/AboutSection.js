@@ -1,5 +1,7 @@
 'use client'
 
+import { ScrollHeading } from './ScrollEffects'
+
 import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Code2, GraduationCap, Layout, Sparkles, Quote } from 'lucide-react'
@@ -47,12 +49,12 @@ export default function AboutSection() {
             <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
             02 — Background &amp; Philosophy
           </div>
-          <h2
+          <ScrollHeading
             className="text-4xl sm:text-5xl md:text-[3.5rem] font-bold leading-[1.05] tracking-[-0.035em] text-gradient"
             style={{ fontFamily: 'var(--font-space-grotesk)' }}
           >
             Editorial Bio &amp;<br />Engineering Mindset
-          </h2>
+          </ScrollHeading>
         </motion.div>
 
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">

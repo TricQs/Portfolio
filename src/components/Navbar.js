@@ -1,79 +1,24 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useScrollReduced } from './ScrollEffects'
+
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Download, Search } from 'lucide-react'
 import { GitHubIcon, LinkedInIcon, InstagramIcon } from './SocialIcons'
 import { GlassEffect } from './ui/liquid-glass'
 import CommandPalette from './CommandPalette'
-
-const navLinks = [
-  { label: 'Projects', id: 'projects' },
-  { label: 'About', id: 'about' },
-  { label: 'Skills', id: 'skills' },
-  { label: 'Experience', id: 'experience' },
-  { label: 'Certificates', id: 'certificates' },
-  { label: 'Contact', id: 'contact' },
-]
+import { navLinks, ScrollProgress, useSectionNavigation } from './ScrollNavigation'
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState('projects')
-  const isClicking = useRef(false)
-  const clickTimeout = useRef(null)
+  const { activeSection, compact, scrollYProgress } = useSectionNavigation()
+  const reduced = useScrollReduced()
+  const scrolled = activeSection !== 'hero'
 
   const handleNavClick = (id) => {
-    isClicking.current = true
-    setActiveSection(id)
-
-    if (clickTimeout.current) clearTimeout(clickTimeout.current)
-    clickTimeout.current = setTimeout(() => {
-      isClicking.current = false
-    }, 1200)
-
-    const el = document.getElementById(id)
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    document.getElementById(id)?.scrollIntoView()
   }
-
-  useEffect(() => {
-    let ticking = false
-
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          ticking = false
-          setScrolled(window.scrollY > 20)
-
-          if (isClicking.current) return
-
-          const scrollPosition = window.scrollY + 220
-          const sectionIds = navLinks.map(l => l.id)
-
-          for (let i = sectionIds.length - 1; i >= 0; i--) {
-            const section = document.getElementById(sectionIds[i])
-            if (section) {
-              const top = section.offsetTop
-              if (scrollPosition >= top) {
-                setActiveSection(sectionIds[i])
-                break
-              }
-            }
-          }
-        })
-        ticking = true
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll()
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      if (clickTimeout.current) clearTimeout(clickTimeout.current)
-    }
-  }, [])
 
   useEffect(() => {
     if (mobileOpen) {
@@ -94,11 +39,12 @@ export default function Navbar() {
 
   return (
     <>
+      <ScrollProgress scrollYProgress={scrollYProgress} />
       <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-[padding,border-color,background,box-shadow] duration-300 ${mobileOpen
+        initial={false}
+        animate={{ y: compact && !mobileOpen && !reduced ? -10 : 0 }}
+        transition={{ duration: 0.22, ease: 'easeOut' }}
+        className={`fixed top-0 left-0 right-0 z-50 ${mobileOpen
           ? 'py-4 border-b border-white/10 bg-[#08080c]/90 backdrop-blur-2xl'
           : scrolled
             ? 'py-3.5 border-b border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.5)]'
@@ -118,13 +64,8 @@ export default function Navbar() {
           {/* Logo */}
           <button
             onClick={() => {
-              isClicking.current = true
-              setActiveSection('projects')
               setMobileOpen(false)
-              const el = document.getElementById('hero')
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              if (clickTimeout.current) clearTimeout(clickTimeout.current)
-              clickTimeout.current = setTimeout(() => { isClicking.current = false }, 1200)
+              handleNavClick('hero')
             }}
             className="group flex items-center gap-1 cursor-pointer focus:outline-none"
             aria-label="Ferdinand Arya Wijaya Portfolio Home"
@@ -141,11 +82,12 @@ export default function Navbar() {
           </button>
 
           {/* Desktop Nav — Liquid Glass Cyan-Tinted Active Pill */}
-          <GlassEffect className="hidden md:flex rounded-full border border-white/20 p-1 backdrop-blur-xl">
+          <GlassEffect className="hidden lg:flex rounded-full border border-white/20 p-1 backdrop-blur-xl">
             <nav className="flex items-center gap-1 overflow-hidden relative" aria-label="Main Navigation">
               {navLinks.map((link) => (
                 <motion.button
                   key={link.id}
+                  aria-current={activeSection === link.id ? 'location' : undefined}
                   onClick={() => handleNavClick(link.id)}
                   whileTap={{ scaleX: 1.14, scaleY: 0.86 }}
                   transition={{ type: 'spring', stiffness: 500, damping: 14 }}
@@ -156,7 +98,7 @@ export default function Navbar() {
                 >
                   {activeSection === link.id && (
                     <motion.div
-                      layoutId="activeNavBg"
+                      layoutId={reduced ? undefined : 'activeNavBg'}
                       className="absolute inset-0 rounded-full z-0"
                       style={{
                         background: 'linear-gradient(135deg, #38bdf8 0%, #6366f1 50%, #a855f7 100%)',
@@ -173,7 +115,7 @@ export default function Navbar() {
           </GlassEffect>
 
           {/* Desktop Right Controls: Command Palette + CV */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             <CommandPalette />
             <GlassEffect className="rounded-full border border-[#38bdf8]/40">
               <motion.a
@@ -193,7 +135,7 @@ export default function Navbar() {
           {/* Mobile Hamburger Button — Electric Cyan Glass */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden w-10 h-10 rounded-full flex items-center justify-center focus:outline-none transition-all duration-300 cursor-pointer"
+            className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center focus:outline-none transition-all duration-300 cursor-pointer"
             style={{
               background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(255,255,255,0.04) 100%)',
               backdropFilter: 'blur(20px) saturate(180%)',
@@ -262,6 +204,7 @@ export default function Navbar() {
                 return (
                   <motion.button
                     key={link.id}
+                    aria-current={isActive ? 'location' : undefined}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.04 + i * 0.03, duration: 0.3 }}

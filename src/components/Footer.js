@@ -61,7 +61,7 @@ export default function Footer() {
             >
               <Magnetic strength={0.3}>
                 <motion.button
-                  onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                  onClick={() => document.getElementById('contact')?.scrollIntoView()}
                   whileTap={{ scaleX: 1.18, scaleY: 0.82 }}
                   transition={{ type: 'spring', stiffness: 400, damping: 28 }}
                   className="inline-flex items-center gap-2 mt-8 px-5 py-2.5 border border-[#d4a853]/15 rounded-full text-xs sm:text-sm text-[#cbd5e1] hover:text-[#d4a853] hover:border-[#d4a853]/30 hover:bg-[#d4a853]/5 transition-[border-color,color,background] duration-300 group cursor-pointer"
@@ -85,7 +85,7 @@ export default function Footer() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={headingInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ delay: 0.25 + i * 0.04, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                onClick={() => document.getElementById(link.id)?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => document.getElementById(link.id)?.scrollIntoView()}
                 whileTap={{ scaleX: 1.15, scaleY: 0.85 }}
                 className="text-xs text-[#cbd5e1] hover:text-white transition-colors tracking-wide cursor-pointer font-medium"
               >

@@ -1,5 +1,7 @@
 'use client'
 
+import { createPortal } from 'react-dom'
+
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -85,11 +87,6 @@ export default function CommandPalette() {
         a.keywords.includes(q)
     )
   }, [query])
-
-  // Reset selection index whenever query/results change
-  useEffect(() => {
-    setSelectedIndex(0)
-  }, [results])
 
   // Open / Close handlers
   const open = useCallback(() => {
@@ -197,139 +194,145 @@ export default function CommandPalette() {
       </button>
 
       {/* Modal Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] sm:pt-[20vh] px-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            {/* Backdrop */}
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {isOpen && (
             <motion.div
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={close}
+              className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] sm:pt-[20vh] px-4"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-            />
-
-            {/* Palette Container */}
-            <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.98 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-lg z-10"
-              role="dialog"
-              aria-label="Quick Actions Palette"
+              transition={{ duration: 0.15 }}
             >
-              <GlassEffect className="rounded-2xl border border-white/15 overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.7),0_0_30px_rgba(56,189,248,0.1)]">
-                <div
-                  style={{
-                    background: 'linear-gradient(145deg, rgba(18,18,28,0.95) 0%, rgba(8,8,12,0.98) 100%)',
-                  }}
-                >
-                  {/* Search Input */}
-                  <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
-                    <Search size={16} className="text-[#38bdf8] shrink-0" />
-                    <input
-                      ref={inputRef}
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      placeholder="Search quick actions..."
-                      className="flex-1 bg-transparent text-sm text-[#f5f5f7] placeholder-[#64748b] outline-none font-sans"
-                      autoComplete="off"
-                      spellCheck={false}
-                    />
-                    <kbd className="px-1.5 py-0.5 rounded text-[9px] font-mono text-[#64748b] bg-white/[0.05] border border-white/10">
-                      ESC
-                    </kbd>
-                  </div>
+              {/* Backdrop */}
+              <motion.div
+                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                onClick={close}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              />
 
-                  {/* Quick Actions List */}
-                  <div ref={listRef} className="max-h-[320px] overflow-y-auto py-2 px-2">
-                    <div className="px-2 py-1.5 text-[9px] font-mono uppercase tracking-[0.2em] text-[#64748b] flex items-center justify-between">
-                      <span>Quick Actions</span>
-                      <span className="text-[9px] text-[#475569] lowercase font-mono">
-                        {results.length} action{results.length !== 1 ? 's' : ''}
-                      </span>
+              {/* Palette Container */}
+              <motion.div
+                initial={{ opacity: 0, y: -20, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                className="relative w-full max-w-lg z-10"
+                role="dialog"
+                aria-label="Quick Actions Palette"
+              >
+                <GlassEffect className="rounded-2xl border border-white/15 overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.7),0_0_30px_rgba(56,189,248,0.1)]">
+                  <div
+                    style={{
+                      background: 'linear-gradient(145deg, rgba(18,18,28,0.95) 0%, rgba(8,8,12,0.98) 100%)',
+                    }}
+                  >
+                    {/* Search Input */}
+                    <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
+                      <Search size={16} className="text-[#38bdf8] shrink-0" />
+                      <input
+                        ref={inputRef}
+                        value={query}
+                        onChange={(e) => {
+                          setQuery(e.target.value)
+                          setSelectedIndex(0)
+                        }}
+                        onKeyDown={handleKeyDown}
+                        placeholder="Search quick actions..."
+                        className="flex-1 bg-transparent text-sm text-[#f5f5f7] placeholder-[#64748b] outline-none font-sans"
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
+                      <kbd className="px-1.5 py-0.5 rounded text-[9px] font-mono text-[#64748b] bg-white/[0.05] border border-white/10">
+                        ESC
+                      </kbd>
                     </div>
 
-                    {results.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-[#64748b]">
-                        No actions found for &ldquo;{query}&rdquo;
+                    {/* Quick Actions List */}
+                    <div ref={listRef} className="max-h-[320px] overflow-y-auto py-2 px-2">
+                      <div className="px-2 py-1.5 text-[9px] font-mono uppercase tracking-[0.2em] text-[#64748b] flex items-center justify-between">
+                        <span>Quick Actions</span>
+                        <span className="text-[9px] text-[#475569] lowercase font-mono">
+                          {results.length} action{results.length !== 1 ? 's' : ''}
+                        </span>
                       </div>
-                    ) : (
-                      results.map((item, idx) => {
-                        const isSelected = selectedIndex === idx
-                        const isCopied = item.id === 'act-email' && copiedEmail
 
-                        return (
-                          <button
-                            key={item.id}
-                            onClick={() => executeAction(item)}
-                            onMouseEnter={() => setSelectedIndex(idx)}
-                            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer group ${
-                              isSelected
-                                ? 'bg-[#38bdf8]/10 text-white'
-                                : 'text-[#cbd5e1] hover:bg-white/[0.04]'
-                            }`}
-                          >
-                            <div
-                              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                      {results.length === 0 ? (
+                        <div className="py-8 text-center text-xs text-[#64748b]">
+                          No actions found for &ldquo;{query}&rdquo;
+                        </div>
+                      ) : (
+                        results.map((item, idx) => {
+                          const isSelected = selectedIndex === idx
+                          const isCopied = item.id === 'act-email' && copiedEmail
+
+                          return (
+                            <button
+                              key={item.id}
+                              onClick={() => executeAction(item)}
+                              onMouseEnter={() => setSelectedIndex(idx)}
+                              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer group ${
                                 isSelected
-                                  ? 'bg-[#38bdf8]/20 text-[#38bdf8]'
-                                  : 'bg-white/[0.03] border border-white/10 text-[#64748b] group-hover:text-[#cbd5e1]'
+                                  ? 'bg-[#38bdf8]/10 text-white'
+                                  : 'text-[#cbd5e1] hover:bg-white/[0.04]'
                               }`}
                             >
-                              <item.icon size={15} />
-                            </div>
+                              <div
+                                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                                  isSelected
+                                    ? 'bg-[#38bdf8]/20 text-[#38bdf8]'
+                                    : 'bg-white/[0.03] border border-white/10 text-[#64748b] group-hover:text-[#cbd5e1]'
+                                }`}
+                              >
+                                <item.icon size={15} />
+                              </div>
 
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-medium leading-snug flex items-center gap-2">
-                                <span>{item.label}</span>
-                                {isCopied && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono flex items-center gap-1">
-                                    <Check size={10} /> Copied!
-                                  </span>
+                              <div className="flex-1 min-w-0">
+                                <div className="text-sm font-medium leading-snug flex items-center gap-2">
+                                  <span>{item.label}</span>
+                                  {isCopied && (
+                                    <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono flex items-center gap-1">
+                                      <Check size={10} /> Copied!
+                                    </span>
+                                  )}
+                                </div>
+                                {item.description && (
+                                  <p className="text-[11px] text-[#64748b] truncate font-mono mt-0.5">
+                                    {item.description}
+                                  </p>
                                 )}
                               </div>
-                              {item.description && (
-                                <p className="text-[11px] text-[#64748b] truncate font-mono mt-0.5">
-                                  {item.description}
-                                </p>
-                              )}
-                            </div>
 
-                            <ArrowRight
-                              size={13}
-                              className={`transition-all duration-200 shrink-0 ${
-                                isSelected
-                                  ? 'opacity-100 text-[#38bdf8] translate-x-0'
-                                  : 'opacity-0 -translate-x-1'
-                              }`}
-                            />
-                          </button>
-                        )
-                      })
-                    )}
-                  </div>
+                              <ArrowRight
+                                size={13}
+                                className={`transition-all duration-200 shrink-0 ${
+                                  isSelected
+                                    ? 'opacity-100 text-[#38bdf8] translate-x-0'
+                                    : 'opacity-0 -translate-x-1'
+                                }`}
+                              />
+                            </button>
+                          )
+                        })
+                      )}
+                    </div>
 
-                  {/* Footer Hint */}
-                  <div className="flex items-center justify-between px-4 py-2 border-t border-white/10 text-[9px] font-mono text-[#4a5568]">
-                    <span>↑↓ Navigate</span>
-                    <span>↵ Select</span>
-                    <span>ESC Close</span>
+                    {/* Footer Hint */}
+                    <div className="flex items-center justify-between px-4 py-2 border-t border-white/10 text-[9px] font-mono text-[#4a5568]">
+                      <span>↑↓ Navigate</span>
+                      <span>↵ Select</span>
+                      <span>ESC Close</span>
+                    </div>
                   </div>
-                </div>
-              </GlassEffect>
+                </GlassEffect>
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   )
 }

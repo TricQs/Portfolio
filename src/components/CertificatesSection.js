@@ -1,5 +1,7 @@
 'use client'
 
+import { ScrollHeading } from './ScrollEffects'
+
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { ExternalLink, FileText, ShieldCheck, Calendar, Check, X, ZoomIn, ZoomOut, RotateCcw, Award, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -185,7 +187,7 @@ export default function CertificatesSection() {
   const handleLoadMore = () => setVisibleCount(prev => prev + 6)
   const handleShowLess = () => {
     setVisibleCount(6)
-    ref.current?.scrollIntoView({ behavior: 'smooth' })
+    ref.current?.scrollIntoView()
   }
 
   const handleZoomIn = useCallback(() => {
@@ -289,12 +291,12 @@ export default function CertificatesSection() {
             <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
             05 — Verification &amp; Credentials
           </span>
-          <h2
+          <ScrollHeading
             className="text-4xl sm:text-5xl md:text-[3.25rem] font-bold mt-2 leading-[1.08] tracking-[-0.035em] text-gradient"
             style={{ fontFamily: 'var(--font-space-grotesk)' }}
           >
             Certificate Exhibition
-          </h2>
+          </ScrollHeading>
         </motion.div>
 
         {/* Exhibition Grid */}

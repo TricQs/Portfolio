@@ -1,5 +1,7 @@
 'use client'
 
+import { ScrollHeading } from './ScrollEffects'
+
 import { useRef, useState } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Search, Sparkles, Terminal, Code2, Cpu, X } from 'lucide-react'
@@ -82,12 +84,12 @@ export default function SkillsSection() {
               <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
               03 — Tech Matrix &amp; Stack
             </span>
-            <h2
+            <ScrollHeading
               className="text-4xl sm:text-5xl md:text-[3.25rem] font-bold mt-2 leading-[1.08] tracking-[-0.035em] text-gradient"
               style={{ fontFamily: 'var(--font-space-grotesk)' }}
             >
               Interactive Technologies
-            </h2>
+            </ScrollHeading>
           </motion.div>
 
           {/* Interactive Search with Magnifying Glass Icon & Clear 'X' Button */}

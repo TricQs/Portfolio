@@ -1,34 +1,25 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { useScrollReduced } from './ScrollEffects'
+
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { useState, useEffect } from 'react'
 
 export default function AnimatedGradientBackground({
   opacity = 1.0,
   blurAmount = '14px',
 }) {
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.matchMedia('(max-width: 768px)').matches
-    }
-    return false
-  })
-  const [hasEntered, setHasEntered] = useState(false)
+  const reduced = useScrollReduced()
+  const { scrollYProgress } = useScroll()
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '-9%'])
+  const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)')
-    setIsMobile(mq.matches)
-    const handler = (e) => setIsMobile(e.matches)
-    mq.addEventListener('change', handler)
-
-    const timer = setTimeout(() => {
-      setHasEntered(true)
-    }, 1100)
-
-    return () => {
-      mq.removeEventListener('change', handler)
-      clearTimeout(timer)
-    }
+    const sync = () => setIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
   }, [])
 
   const gradient = isMobile
@@ -66,7 +57,7 @@ export default function AnimatedGradientBackground({
           background: gradient,
           filter: `blur(${blurAmount})`,
           transformOrigin: 'center bottom',
-          transform: 'translate3d(0,0,0)',
+          y: reduced ? 0 : y,
           backfaceVisibility: 'hidden',
           WebkitBackfaceVisibility: 'hidden',
         }}

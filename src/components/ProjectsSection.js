@@ -1,5 +1,7 @@
 'use client'
 
+import { ScrollHeading, ProjectDepth } from './ScrollEffects'
+
 import { useRef, useState, useMemo } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { ExternalLink, GitBranch, PlayCircle, Layers, FileText } from 'lucide-react'
@@ -174,7 +176,7 @@ export default function ProjectsSection() {
       <div className="absolute top-0 left-0 right-0 section-divider" />
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 relative z-10">
-        {/* Header & Single-Line Fit Filter Tabs */}
+        {/* Header & Responsive Filter Tabs */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -185,12 +187,12 @@ export default function ProjectsSection() {
               <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
               01 — Product Exhibits
             </span>
-            <h2
+            <ScrollHeading
               className="text-4xl sm:text-5xl md:text-[3.25rem] font-bold mt-2 leading-[1.08] tracking-[-0.035em] text-gradient"
               style={{ fontFamily: 'var(--font-space-grotesk)' }}
             >
               Selected Engineering Projects
-            </h2>
+            </ScrollHeading>
             <p className="text-sm text-[#cbd5e1] mt-3 max-w-xl">
               Showcasing software applications, full-stack tools, and internship projects built with engineering craftsmanship.
             </p>
@@ -201,7 +203,7 @@ export default function ProjectsSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.15, duration: 0.6 }}
-            className="inline-flex flex-nowrap items-center gap-1 p-1 sm:p-1.5 border border-white/15 rounded-2xl bg-white/[0.03] backdrop-blur-xl w-fit max-w-full overflow-hidden shadow-lg shrink-0 self-start md:self-auto"
+            className="inline-flex flex-wrap items-center gap-1 p-1 sm:p-1.5 border border-white/15 rounded-2xl bg-white/[0.03] backdrop-blur-xl w-fit max-w-full overflow-hidden shadow-lg shrink-0 self-start md:self-auto"
           >
             {categories.map((cat) => (
               <motion.button
@@ -209,7 +211,7 @@ export default function ProjectsSection() {
                 onClick={() => setActiveCategory(cat)}
                 whileTap={{ scaleX: 1.14, scaleY: 0.86 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 14, mass: 0.6 }}
-                className={`relative px-3 sm:px-4 h-8 sm:h-9 flex items-center justify-center rounded-xl text-[11px] sm:text-xs font-semibold transition-colors duration-200 cursor-pointer select-none shrink-0 whitespace-nowrap ${activeCategory === cat ? 'text-white font-bold' : 'text-[#cbd5e1] hover:text-[#f5f5f7]'
+                className={`relative px-2 sm:px-4 h-8 sm:h-9 flex items-center justify-center rounded-xl text-[11px] sm:text-xs font-semibold transition-colors duration-200 cursor-pointer select-none shrink-0 whitespace-nowrap ${activeCategory === cat ? 'text-white font-bold' : 'text-[#cbd5e1] hover:text-[#f5f5f7]'
                   }`}
               >
                 {activeCategory === cat && (
@@ -244,117 +246,119 @@ export default function ProjectsSection() {
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1], delay: index * 0.04 }}
               >
-                <Card3D maxRotate={8} className="h-full rounded-2xl">
-                  <GlassEffect className="rounded-2xl border border-white/15 h-full relative">
-                    <GlowingEffect
-                      spread={35}
-                      glow={true}
-                      disabled={false}
-                      proximity={64}
-                      inactiveZone={0.01}
-                      borderWidth={2}
-                    />
-                    <article className="group p-6 flex flex-col relative overflow-hidden h-full z-10">
-                      {/* Top Ambient Glow Bar */}
-                      <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${project.gradient}`} />
+                <ProjectDepth>
+                  <Card3D maxRotate={8} className="h-full rounded-2xl">
+                    <GlassEffect className="rounded-2xl border border-white/15 h-full relative">
+                      <GlowingEffect
+                        spread={35}
+                        glow={true}
+                        disabled={false}
+                        proximity={64}
+                        inactiveZone={0.01}
+                        borderWidth={2}
+                      />
+                      <article className="group p-6 flex flex-col relative overflow-hidden h-full z-10">
+                        {/* Top Ambient Glow Bar */}
+                        <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${project.gradient}`} />
 
-                      {/* Number & Status */}
-                      <div className="flex items-center justify-between gap-4 mb-4">
-                        <span className="text-xs font-mono text-[#cbd5e1]">[{project.number}]</span>
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full border border-white/15 text-[#cbd5e1] bg-white/[0.04] backdrop-blur-sm flex items-center gap-1.5 font-medium">
-                          <span className="w-1.5 h-1.5 rounded-full" style={{ background: project.accentColor, boxShadow: `0 0 8px ${project.accentColor}` }} />
-                          {project.statusText}
-                        </span>
-                      </div>
-
-                      {/* Title */}
-                      <h3
-                        className="text-xl font-bold text-[#f5f5f7] group-hover:text-white transition-colors duration-300 mb-2 leading-snug tracking-tight card3d-layer-1"
-                        style={{ fontFamily: 'var(--font-space-grotesk)' }}
-                      >
-                        {project.title}
-                      </h3>
-
-                      {/* Category Badge */}
-                      <div className="mb-4">
-                        <span className="text-[11px] text-[#cbd5e1] font-mono tracking-wide">
-                          {project.category}
-                        </span>
-                      </div>
-
-                      {/* Description */}
-                      <p className="text-xs text-[#cbd5e1] leading-relaxed mb-6 flex-1">
-                        {project.description}
-                      </p>
-
-                      {/* Tech Pills */}
-                      <div className="flex flex-wrap gap-1.5 mb-6 card3d-layer-2">
-                        {project.tech.map((t) => (
-                          <span
-                            key={t}
-                            className="px-2.5 py-1 rounded-lg text-[10px] font-medium border border-white/10 text-[#cbd5e1] bg-white/[0.02]"
-                          >
-                            {t}
+                        {/* Number & Status */}
+                        <div className="flex items-center justify-between gap-4 mb-4">
+                          <span className="text-xs font-mono text-[#cbd5e1]">[{project.number}]</span>
+                          <span className="text-[11px] px-2.5 py-0.5 rounded-full border border-white/15 text-[#cbd5e1] bg-white/[0.04] backdrop-blur-sm flex items-center gap-1.5 font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: project.accentColor, boxShadow: `0 0 8px ${project.accentColor}` }} />
+                            {project.statusText}
                           </span>
-                        ))}
-                      </div>
+                        </div>
 
-                      {/* Action Links */}
-                      <div className="flex items-center gap-4 pt-4 border-t border-white/10 mt-auto card3d-layer-1">
-                        {project.live && (
-                          <Magnetic strength={0.2}>
-                            <motion.a
-                              href={project.live}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              whileTap={{ scaleX: 1.14, scaleY: 0.86 }}
-                              transition={{ type: 'spring', stiffness: 500, damping: 14 }}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#08080c] bg-[#38bdf8] hover:bg-[#7dd3fc] px-4 py-2 rounded-xl transition-colors shadow-md"
+                        {/* Title */}
+                        <h3
+                          className="text-xl font-bold text-[#f5f5f7] group-hover:text-white transition-colors duration-300 mb-2 leading-snug tracking-tight card3d-layer-1"
+                          style={{ fontFamily: 'var(--font-space-grotesk)' }}
+                        >
+                          {project.title}
+                        </h3>
+
+                        {/* Category Badge */}
+                        <div className="mb-4">
+                          <span className="text-[11px] text-[#cbd5e1] font-mono tracking-wide">
+                            {project.category}
+                          </span>
+                        </div>
+
+                        {/* Description */}
+                        <p className="text-xs text-[#cbd5e1] leading-relaxed mb-6 flex-1">
+                          {project.description}
+                        </p>
+
+                        {/* Tech Pills */}
+                        <div className="flex flex-wrap gap-1.5 mb-6 card3d-layer-2">
+                          {project.tech.map((t) => (
+                            <span
+                              key={t}
+                              className="px-2.5 py-1 rounded-lg text-[10px] font-medium border border-white/10 text-[#cbd5e1] bg-white/[0.02]"
                             >
-                              {project.statusText === 'Video Demo' ? (
-                                <>
-                                  <PlayCircle size={13} /> Watch Demo
-                                </>
-                              ) : (
-                                <>
-                                  <ExternalLink size={13} /> Live Preview
-                                </>
-                              )}
-                            </motion.a>
-                          </Magnetic>
-                        )}
-                        {project.report && (
-                          <Magnetic strength={0.2}>
-                            <motion.a
-                              href={project.report}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              whileTap={{ scaleX: 1.14, scaleY: 0.86 }}
-                              transition={{ type: 'spring', stiffness: 500, damping: 14 }}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f5f5f7] hover:text-white border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] px-4 py-2 rounded-xl transition-all"
-                            >
-                              <FileText size={13} /> View Report
-                            </motion.a>
-                          </Magnetic>
-                        )}
-                        {project.github && (
-                          <Magnetic strength={0.2}>
-                            <motion.a
-                              href={project.github}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              whileTap={{ scaleX: 1.14, scaleY: 0.86 }}
-                              transition={{ type: 'spring', stiffness: 500, damping: 14 }}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f5f5f7] hover:text-white border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] px-4 py-2 rounded-xl transition-all"
-                            >
-                              <GitBranch size={13} /> GitHub Code
-                            </motion.a>
-                          </Magnetic>
-                        )}
-                      </div>
-                    </article>
-                  </GlassEffect>
-                </Card3D>
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+
+                        {/* Action Links */}
+                        <div className="flex items-center gap-4 pt-4 border-t border-white/10 mt-auto card3d-layer-1">
+                          {project.live && (
+                            <Magnetic strength={0.2}>
+                              <motion.a
+                                href={project.live}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                whileTap={{ scaleX: 1.14, scaleY: 0.86 }}
+                                transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#08080c] bg-[#38bdf8] hover:bg-[#7dd3fc] px-4 py-2 rounded-xl transition-colors shadow-md"
+                              >
+                                {project.statusText === 'Video Demo' ? (
+                                  <>
+                                    <PlayCircle size={13} /> Watch Demo
+                                  </>
+                                ) : (
+                                  <>
+                                    <ExternalLink size={13} /> Live Preview
+                                  </>
+                                )}
+                              </motion.a>
+                            </Magnetic>
+                          )}
+                          {project.report && (
+                            <Magnetic strength={0.2}>
+                              <motion.a
+                                href={project.report}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                whileTap={{ scaleX: 1.14, scaleY: 0.86 }}
+                                transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f5f5f7] hover:text-white border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] px-4 py-2 rounded-xl transition-all"
+                              >
+                                <FileText size={13} /> View Report
+                              </motion.a>
+                            </Magnetic>
+                          )}
+                          {project.github && (
+                            <Magnetic strength={0.2}>
+                              <motion.a
+                                href={project.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                whileTap={{ scaleX: 1.14, scaleY: 0.86 }}
+                                transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f5f5f7] hover:text-white border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] px-4 py-2 rounded-xl transition-all"
+                              >
+                                <GitBranch size={13} /> GitHub Code
+                              </motion.a>
+                            </Magnetic>
+                          )}
+                        </div>
+                      </article>
+                    </GlassEffect>
+                  </Card3D>
+                </ProjectDepth>
               </motion.div>
             ))}
           </AnimatePresence>

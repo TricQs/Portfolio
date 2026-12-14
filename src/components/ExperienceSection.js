@@ -1,7 +1,9 @@
 'use client'
 
+import { ScrollHeading, useScrollReduced } from './ScrollEffects'
+
 import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { motion, useInView, useScroll } from 'framer-motion'
 import { ExternalLink, Calendar, Briefcase, Award, CheckCircle2 } from 'lucide-react'
 import Card3D from './Card3D'
 import Magnetic from './Magnetic'
@@ -28,6 +30,9 @@ const experiences = [
 
 export default function ExperienceSection() {
   const ref = useRef(null)
+  const timeline = useRef(null)
+  const reduced = useScrollReduced()
+  const { scrollYProgress } = useScroll({ target: timeline, offset: ['start 70%', 'end 55%'] })
   const inView = useInView(ref, { once: true, margin: '-80px' })
 
   return (
@@ -58,20 +63,22 @@ export default function ExperienceSection() {
             <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
             04 — Career &amp; Experience
           </span>
-          <h2
+          <ScrollHeading
             className="text-4xl sm:text-5xl md:text-[3.25rem] font-bold mt-2 leading-[1.08] tracking-[-0.035em] text-gradient"
             style={{ fontFamily: 'var(--font-space-grotesk)' }}
           >
             Cinematic Experience Timeline
-          </h2>
+          </ScrollHeading>
         </motion.div>
 
         {/* Timeline Stage */}
-        <div className="relative">
-          <div
-            className="absolute left-4 md:left-8 top-0 bottom-0 w-0.5"
-            style={{ background: 'linear-gradient(to bottom, rgba(56, 189, 248, 0.6), rgba(255,255,255,0.05))' }}
-          />
+        <div ref={timeline} className="relative">
+          <div aria-hidden="true" className="absolute left-4 md:left-8 inset-y-0 w-0.5 bg-white/10">
+            <motion.div
+              className="h-full origin-top bg-gradient-to-b from-[#38bdf8] via-[#6366f1] to-[#a855f7]"
+              style={{ scaleY: reduced ? 1 : scrollYProgress }}
+            />
+          </div>
 
           <div className="space-y-8 pl-12 md:pl-20">
             {experiences.map((exp, i) => (

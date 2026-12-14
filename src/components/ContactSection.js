@@ -1,5 +1,7 @@
 'use client'
 
+import { ScrollHeading } from './ScrollEffects'
+
 import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Send, Mail, Phone, MapPin, CheckCircle, Sparkles } from 'lucide-react'
@@ -84,12 +86,12 @@ export default function ContactSection() {
             <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
             06 — Finale &amp; Contact Stage
           </span>
-          <h2
+          <ScrollHeading
             className="text-4xl sm:text-5xl md:text-[3.5rem] font-bold mt-2 leading-[1.08] tracking-[-0.035em] text-gradient"
             style={{ fontFamily: 'var(--font-space-grotesk)' }}
           >
             Let&apos;s Build Something Iconic
-          </h2>
+          </ScrollHeading>
           <p className="text-sm text-[#cbd5e1] mt-4 max-w-lg mx-auto leading-relaxed">
             Open to entry-level engineering roles, internships, web application development, or technical collaboration.
           </p>
