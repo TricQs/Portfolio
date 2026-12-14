@@ -16,6 +16,7 @@ import { ScrollHeading, ProjectDepth } from './ScrollEffects'
 import Card3D from './Card3D'
 import Magnetic from './Magnetic'
 import ProjectDetailModal from './ProjectDetailModal'
+import ProjectCoverArtwork from './ProjectCoverArtwork'
 import { GlassEffect } from './ui/liquid-glass'
 import { GlowingEffect } from './ui/glowing-effect'
 
@@ -107,24 +108,24 @@ const projects = [
     accentColor: '#f59e0b',
     gallery: [
       {
-        src: '/projects/sunray-lover/01-mountain.png',
-        tag: 'Mountain',
-        caption: 'Alpine valley overlook with ridged snow peaks, pines & volumetric sun rays',
+        src: '/projects/sunray-lover/01-sunset-mountain.png',
+        tag: 'Sunset • Mountain',
+        caption: 'Golden-hour volumetric sun rays slicing across misty alpine valley & pines',
       },
       {
-        src: '/projects/sunray-lover/02-village.png',
-        tag: 'Village',
-        caption: 'Countryside hillside with arched bridge, cottages & golden light shafts',
+        src: '/projects/sunray-lover/02-sunset-attic.png',
+        tag: 'Sunset • Indoor',
+        caption: 'Warm sunset god rays streaming diagonally through skylights & attic rafters',
       },
       {
-        src: '/projects/sunray-lover/03-city.png',
-        tag: 'City',
-        caption: 'Golden-hour metropolis with 70+ skyscrapers & urban canyon god rays',
+        src: '/projects/sunray-lover/03-night-village.png',
+        tag: 'Night • Village',
+        caption: 'Silvery moonlit volumetric beams cutting above glowing hillside cottages',
       },
       {
-        src: '/projects/sunray-lover/04-house-indoor.png',
-        tag: 'House Indoor',
-        caption: 'Walkable 4-story home with precision indoor shadow-map window god rays',
+        src: '/projects/sunray-lover/04-night-city.png',
+        tag: 'Night • City',
+        caption: 'Nocturnal volumetric shafts sweeping across central park & lit skyscrapers',
       },
     ],
   },
@@ -510,6 +511,7 @@ const projects = [
     statusText: 'Live Production',
     gradient: 'from-rose-500/30 via-pink-500/15 to-transparent',
     accentColor: '#f43f5e',
+    coverTheme: 'horror-studio',
     gallery: [],
   },
   {
@@ -534,6 +536,7 @@ const projects = [
     statusText: 'Active Project',
     gradient: 'from-violet-500/30 via-purple-500/15 to-transparent',
     accentColor: '#8b5cf6',
+    coverTheme: 'backend-ssr',
     gallery: [],
   },
   {
@@ -601,6 +604,7 @@ const projects = [
     statusText: 'Video Demo',
     gradient: 'from-purple-500/30 via-indigo-500/15 to-transparent',
     accentColor: '#a855f7',
+    coverTheme: 'ar-3d',
     gallery: [],
   },
   {
@@ -624,6 +628,7 @@ const projects = [
     statusText: 'Project Files',
     gradient: 'from-orange-500/30 via-amber-500/15 to-transparent',
     accentColor: '#f97316',
+    coverTheme: 'mobile-app',
     gallery: [],
   },
 ]
@@ -749,48 +754,58 @@ export default function ProjectsSection() {
                           {/* Top Ambient Glow Bar */}
                           <div className={`absolute top-0 left-0 right-0 h-1 z-20 bg-gradient-to-r ${project.gradient}`} />
 
-                          {/* Interactive Website Preview Thumbnail (when gallery exists) */}
-                          {coverSlide && (
-                            <button
-                              type="button"
-                              onClick={() => setSelectedProject(project)}
-                              className="relative w-full aspect-[16/10] overflow-hidden border-b border-white/10 bg-[#07090f] group/preview cursor-pointer text-left block shrink-0"
-                              aria-label={`Open detail gallery for ${project.title}`}
-                            >
-                              <Image
-                                src={coverSlide.src}
-                                alt={`${project.title} preview`}
-                                fill
-                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                className="object-cover object-top group-hover/preview:scale-105 transition-transform duration-500 ease-out"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#08090e]/90 via-transparent to-black/25 pointer-events-none" />
+                          {/* Uniform 16:10 Top Visual Header (Live Screenshot or Bespoke Architectural Cover) */}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProject(project)}
+                            className="relative w-full aspect-[16/10] overflow-hidden border-b border-white/10 bg-[#07090f] group/preview cursor-pointer text-left block shrink-0"
+                            aria-label={`Open details for ${project.title}`}
+                          >
+                            {coverSlide ? (
+                              <>
+                                <Image
+                                  src={coverSlide.src}
+                                  alt={`${project.title} preview`}
+                                  fill
+                                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                  className="object-cover object-top group-hover/preview:scale-105 transition-transform duration-500 ease-out"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#08090e]/90 via-transparent to-black/25 pointer-events-none" />
 
-                              {/* Gallery Count Pill */}
-                              <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/70 border border-white/15 backdrop-blur-md text-[10px] font-mono text-[#e2e8f0] inline-flex items-center gap-1.5">
-                                <Images size={11} className="text-[#38bdf8]" />
-                                {galleryCount} {galleryCount === 1 ? 'View' : 'Views'}
-                              </span>
-
-                              {/* Hover Liquid Glass Overlay */}
-                              <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px] opacity-0 group-hover/preview:opacity-100 transition-all duration-300 flex items-center justify-center pointer-events-none">
-                                <div
-                                  className="px-3.5 py-2 rounded-full text-white inline-flex items-center gap-1.5 text-xs font-semibold scale-95 group-hover/preview:scale-100 transition-transform duration-300"
-                                  style={{
-                                    background:
-                                      'linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(56, 189, 248, 0.14) 100%)',
-                                    backdropFilter: 'blur(16px) saturate(180%)',
-                                    WebkitBackdropFilter: 'blur(16px) saturate(180%)',
-                                    border: '1px solid rgba(56, 189, 248, 0.45)',
-                                    boxShadow: '0 8px 28px rgba(0, 0, 0, 0.5)',
-                                  }}
-                                >
-                                  <Eye size={13} className="text-[#38bdf8]" />
-                                  <span>View Gallery</span>
-                                </div>
+                                {/* Gallery Count Pill */}
+                                <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/70 border border-white/15 backdrop-blur-md text-[10px] font-mono text-[#e2e8f0] inline-flex items-center gap-1.5">
+                                  <Images size={11} className="text-[#38bdf8]" />
+                                  {galleryCount} {galleryCount === 1 ? 'View' : 'Views'}
+                                </span>
+                              </>
+                            ) : (
+                              <div className="w-full h-full group-hover/preview:scale-[1.03] transition-transform duration-500 ease-out">
+                                <ProjectCoverArtwork
+                                  theme={project.coverTheme}
+                                  title={project.title}
+                                  accentColor={project.accentColor}
+                                />
                               </div>
-                            </button>
-                          )}
+                            )}
+
+                            {/* Hover Liquid Glass Overlay */}
+                            <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px] opacity-0 group-hover/preview:opacity-100 transition-all duration-300 flex items-center justify-center pointer-events-none">
+                              <div
+                                className="px-3.5 py-2 rounded-full text-white inline-flex items-center gap-1.5 text-xs font-semibold scale-95 group-hover/preview:scale-100 transition-transform duration-300"
+                                style={{
+                                  background:
+                                    'linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(56, 189, 248, 0.14) 100%)',
+                                  backdropFilter: 'blur(16px) saturate(180%)',
+                                  WebkitBackdropFilter: 'blur(16px) saturate(180%)',
+                                  border: '1px solid rgba(56, 189, 248, 0.45)',
+                                  boxShadow: '0 8px 28px rgba(0, 0, 0, 0.5)',
+                                }}
+                              >
+                                <Eye size={13} className="text-[#38bdf8]" />
+                                <span>{coverSlide ? 'View Gallery' : 'View Details'}</span>
+                              </div>
+                            </div>
+                          </button>
 
                           {/* Card Body */}
                           <div className="p-6 flex flex-col flex-1">

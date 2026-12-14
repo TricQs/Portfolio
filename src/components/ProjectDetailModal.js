@@ -16,9 +16,9 @@ import {
   Check,
   Globe,
   Images,
-  Sparkles,
 } from 'lucide-react'
 import { useScrollReduced } from './ScrollEffects'
+import ProjectCoverArtwork from './ProjectCoverArtwork'
 
 function GalleryImage({ src, alt, eager = false, className = '' }) {
   const [failedSrc, setFailedSrc] = useState(null)
@@ -386,26 +386,13 @@ function ProjectDetailModalContent({ project, onClose }) {
                     )}
                   </div>
                 ) : (
-                  /* Atmospheric Visual Banner for Non-Web / Backend / Mobile Exhibits */
-                  <div className="relative rounded-xl overflow-hidden border border-white/10 p-6 sm:p-8 bg-white/[0.02]">
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-50 pointer-events-none`}
+                  /* Bespoke Visual Banner for Non-Web / Backend / Mobile / AR Exhibits */
+                  <div className="rounded-xl overflow-hidden border border-white/15 aspect-[16/7] w-full">
+                    <ProjectCoverArtwork
+                      theme={project.coverTheme}
+                      title={project.title}
+                      accentColor={project.accentColor}
                     />
-                    <div className="relative z-10 flex items-center justify-between gap-4">
-                      <div>
-                        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#94a3b8]">
-                          {project.category}
-                        </span>
-                        <p className="text-sm text-[#e2e8f0] mt-1 max-w-xl">
-                          {project.statusText === 'Video Demo'
-                            ? 'Interactive AR mobile experience — watch the walkthrough video via the button below.'
-                            : project.statusText === 'Project Files'
-                              ? 'Mobile companion project archive — inspect project deliverables and documentation via the link below.'
-                              : 'Server-side architecture & backend repository — inspect full implementation and database schema on GitHub.'}
-                        </p>
-                      </div>
-                      <Sparkles size={28} style={{ color: project.accentColor }} className="shrink-0 opacity-80" />
-                    </div>
                   </div>
                 )}
 
